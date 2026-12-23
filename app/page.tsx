@@ -1,9 +1,9 @@
-import { getEnabledFeeds } from '@/config/feeds';
+import { getEnabledFeeds, type FeedConfig } from '@/config/feeds';
 import { CopyButton } from './components/CopyButton';
 import styles from './page.module.css';
 import { RestoreFeedPosition } from './components/ReadingNavigation';
 import { Suspense } from 'react';
-import { FeedArticlePreview } from './components/FeedArticlePreview';
+import { loadPreview, FeedArticlePreview } from './components/FeedArticlePreview';
 import { MODEL_NAME } from '@/lib/model-config';
 
 export const dynamic = 'force-dynamic';
@@ -92,32 +92,13 @@ export default async function Home() {
                 </span>
               </h3>
               <div className={styles.feedList}>
-                {categoryFeeds.map((feed) => (
-                  <article key={feed.id} id={`feed-${feed.id}`} className={styles.feedCard}>
-                    <div className={styles.feedItem}>
-                      <div className={styles.feedMeta}>
-                        <span className={styles.feedName}>{feed.name}</span>
-                        {feed.htmlUrl && (
-                          <a
-                            href={feed.htmlUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className={styles.feedLink}
-                          >
-                            {feed.htmlUrl.replace(/^https?:\/\//, '')}
-                          </a>
-                        )}
-                      </div>
-                      <div className={styles.feedSubscribe}>
-                        <code className={styles.feedPath}>/api/feed/{feed.id}</code>
-                        <CopyButton path={`/api/feed/${feed.id}`} label={`复制 ${feed.name} 的订阅地址`} />
-                      </div>
-                    </div>
-                    <Suspense fallback={<p className={styles.articleEmpty}>正在加载最新译文…</p>}>
-                      <FeedArticlePreview feedId={feed.id} />
-                    </Suspense>
-                  </article>
-                ))}
+                <Suspense fallback={categoryFeeds.map(feed => (
+                  <FeedCard key={feed.id} feed={feed}>
+                    <p className={styles.articleEmpty}>正在加载最新译文…</p>
+                  </FeedCard>
+                ))}>
+                  <SortedFeeds feeds={categoryFeeds} />
+                </Suspense>
               </div>
             </div>
           );
@@ -140,5 +121,42 @@ export default async function Home() {
         </table>
       </section>
     </main>
+  );
+}
+
+async function SortedFeeds({ feeds }: { feeds: FeedConfig[] }) {
+  const rows = await Promise.all(feeds.map(async feed => ({ feed, preview: await loadPreview(feed.id) })));
+  rows.sort((a, b) => (b.preview?.timestamp ?? -1) - (a.preview?.timestamp ?? -1));
+  return rows.map(({ feed, preview }) => (
+    <FeedCard key={feed.id} feed={feed}>
+      <FeedArticlePreview feedId={feed.id} article={preview} />
+    </FeedCard>
+  ));
+}
+
+function FeedCard({ feed, children }: { feed: FeedConfig; children: React.ReactNode }) {
+  return (
+    <article id={`feed-${feed.id}`} className={styles.feedCard}>
+      <div className={styles.feedItem}>
+        <div className={styles.feedMeta}>
+          <span className={styles.feedName}>{feed.name}</span>
+          {feed.htmlUrl && (
+            <a
+              href={feed.htmlUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={styles.feedLink}
+            >
+              {feed.htmlUrl.replace(/^https?:\/\//, '')}
+            </a>
+          )}
+        </div>
+        <div className={styles.feedSubscribe}>
+          <code className={styles.feedPath}>/api/feed/{feed.id}</code>
+          <CopyButton path={`/api/feed/${feed.id}`} label={`复制 ${feed.name} 的订阅地址`} />
+        </div>
+      </div>
+      {children}
+    </article>
   );
 }
