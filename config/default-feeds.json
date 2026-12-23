@@ -70,10 +70,10 @@
     "enabled": true
   },
   {
-    "id": "rachelbythebay-com",
-    "name": "rachelbythebay.com",
-    "url": "https://rachelbythebay.com/w/atom.xml",
-    "htmlUrl": "https://rachelbythebay.com",
+    "id": "seangoedecke-com",
+    "name": "seangoedecke.com",
+    "url": "https://www.seangoedecke.com/rss.xml",
+    "htmlUrl": "https://seangoedecke.com",
     "enabled": true
   },
   {
@@ -137,6 +137,34 @@
     "name": "anildash.com",
     "url": "https://anildash.com/feed.xml",
     "htmlUrl": "https://anildash.com",
+    "enabled": true
+  },
+  {
+    "id": "jeffgeerling-com",
+    "name": "jeffgeerling.com",
+    "url": "https://www.jeffgeerling.com/blog.xml",
+    "htmlUrl": "https://jeffgeerling.com",
+    "enabled": true
+  },
+  {
+    "id": "devblogs-microsoft-com-oldnewthing",
+    "name": "devblogs.microsoft.com/oldnewthing",
+    "url": "https://devblogs.microsoft.com/oldnewthing/feed",
+    "htmlUrl": "https://devblogs.microsoft.com/oldnewthing",
+    "enabled": true
+  },
+  {
+    "id": "nesbitt-io",
+    "name": "nesbitt.io",
+    "url": "https://nesbitt.io/feed.xml",
+    "htmlUrl": "https://nesbitt.io",
+    "enabled": true
+  },
+  {
+    "id": "eli-thegreenplace-net",
+    "name": "eli.thegreenplace.net",
+    "url": "https://eli.thegreenplace.net/feeds/all.atom.xml",
+    "htmlUrl": "https://eli.thegreenplace.net",
     "enabled": true
   }
 ]

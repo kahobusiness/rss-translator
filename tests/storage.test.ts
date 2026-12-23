@@ -23,7 +23,7 @@ test('persistent storage regressions: retries, history, all scheduled shards and
   process.chdir(dir);
   try {
     const storage = await import('../lib/storage.ts');
-    assert.deepEqual(CRON_BATCHES, [0, 1, 2, 3]);
+    assert.deepEqual(CRON_BATCHES, [0, 1, 2, 3, 4]);
     await storage.appendItems('example', 'Example', undefined, undefined, [item('first', 1), item('second', 2)]);
     await storage.appendItems('example', 'Example', undefined, undefined, [item('second', 2, false), item('third', 3)]);
     let feed = await storage.loadFeed('example');
@@ -38,12 +38,12 @@ test('persistent storage regressions: retries, history, all scheduled shards and
 
     await storage.saveRecentIndex([item('first', 1), item('second', 2, false)], 0);
     await storage.saveRecentIndex([item('third', 3), item('second', 2)], 0);
-    await storage.saveRecentIndex([item('fourth-batch', 16)], 3);
+    await storage.saveRecentIndex([item('fifth-batch', 16)], 4);
     await writeFile(path.join(dir, 'data/_recent_items.json'), JSON.stringify([item('legacy', 4)]));
     const index = await storage.loadRecentIndex();
-    assert.deepEqual(index.map(i => i.guid), ['fourth-batch', 'legacy', 'third', 'second', 'first']);
+    assert.deepEqual(index.map(i => i.guid), ['fifth-batch', 'legacy', 'third', 'second', 'first']);
     assert.equal(index.find(i => i.guid === 'second')?.translated, true);
-    assert.deepEqual((await storage.getAllTranslatedItems(2)).map(i => i.guid), ['fourth-batch', 'legacy']);
+    assert.deepEqual((await storage.getAllTranslatedItems(2)).map(i => i.guid), ['fifth-batch', 'legacy']);
 
     await storage.saveRecentIndex(Array.from({ length: 110 }, (_, i) => item(`item-${i}`, 10)), 1);
     const capped = JSON.parse(await readFile(path.join(dir, 'data/_recent_items_b1.json'), 'utf8'));

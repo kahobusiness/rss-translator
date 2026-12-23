@@ -18,7 +18,8 @@ const FEED_CATEGORIES: Record<string, string[]> = {
   ],
   '系统与工程实践': [
     'antirez-com',
-    'rachelbythebay-com',
+    'seangoedecke-com',
+    'eli-thegreenplace-net',
     'lucumr-pocoo-org',
     'mitchellh-com',
   ],
@@ -30,8 +31,8 @@ const FEED_CATEGORIES: Record<string, string[]> = {
     'anildash-com',
     'tedium-co',
   ],
-  安全: ['krebsonsecurity-com', 'troyhunt-com', 'lcamtuf-substack-com'],
-  '硬件与底层': ['righto-com', 'fabiensanglard-net'],
+  安全: ['krebsonsecurity-com', 'troyhunt-com', 'lcamtuf-substack-com', 'nesbitt-io'],
+  '硬件与底层': ['righto-com', 'fabiensanglard-net', 'jeffgeerling-com', 'devblogs-microsoft-com-oldnewthing'],
 };
 
 const AGGREGATE_PATH = '/api/feed/all';
