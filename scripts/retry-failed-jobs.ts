@@ -1,5 +1,7 @@
 // Inspect by default. --write retries only the captured failed IDs, using the
 // ordinary leases, checkpoints and publication path. Never clears the queue.
+import { CRON_BATCHES } from '../config/cron.ts';
+import { isTrackedFeed } from '../config/feeds.ts';
 import { readFile, writeFile } from 'node:fs/promises';
 import { acquireLease, jsonStore } from '../lib/json-store.ts';
 import { activeProfile, batchKey, jobKey, processJob, saveBatch } from '../lib/jobs.ts';
@@ -12,9 +14,10 @@ if (!Number.isInteger(rounds) || rounds < 1 || rounds > 40) throw new Error('rou
 if (write && !snapshot) throw new Error('--write requires --snapshot=/absolute/path.json');
 const selection = snapshot ? JSON.parse(await readFile(snapshot, 'utf8')) as { batch: number; job: ArticleJob }[] : null;
 const targets: { batch: number; job: ArticleJob }[] = [];
-for (let batch = 0; batch < 4; batch++) {
+for (const batch of CRON_BATCHES) {
   const state = (await jsonStore.read<BatchState>(batchKey(batch)))?.value;
   for (const summary of Object.values(state?.jobs || {})) {
+    if (!isTrackedFeed(summary.feedId)) continue;
     if (selection ? !selection.some(row => row.batch === batch && row.job.id === summary.id) : summary.stage !== 'failed') continue;
     const job = (await jsonStore.read<ArticleJob>(jobKey(summary.id, batch)))?.value;
     if (!job) throw new Error(`Missing payload: ${summary.id}`);
@@ -29,7 +32,7 @@ if (write) {
 }
 const stopped = new Set<string>();
 for (let round = 0; round < (write ? rounds : 1); round++) {
-  for (let batch = 0; batch < 4; batch++) {
+  for (const batch of CRON_BATCHES) {
     const selected = targets.filter(row => row.batch === batch && !stopped.has(row.job.id));
     if (!selected.length) continue;
     const lease = write ? await acquireLease(`operations/leases/batch-${batch}.json`) : null;

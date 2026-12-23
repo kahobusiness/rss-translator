@@ -3,6 +3,8 @@ import { test } from 'node:test';
 import { mkdtemp, mkdir, writeFile, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
+import { FEEDS_PER_BATCH } from '../config/cron.ts';
+import deployment from '../vercel.json' with { type: 'json' };
 import defaults from '../config/default-feeds.json' with { type: 'json' };
 
 test('OPML failures retain stale persisted configuration; zero eligible feeds never replace it', async t => {
@@ -22,7 +24,7 @@ test('OPML failures retain stale persisted configuration; zero eligible feeds ne
   try {
     const fresh = (scenario: string) => import(`../config/feeds.ts?case=${scenario}`) as Promise<typeof import('../config/feeds.ts')>;
     const cold = await fresh('cold');
-    assert.equal((await cold.getEnabledFeeds()).length, 20);
+    assert.equal((await cold.getEnabledFeeds()).length, 24);
     assert.equal(cold.getFeedConfigurationHealth().source, 'snapshot');
     assert.equal(cold.getFeedConfigurationHealth().degraded, true);
     await mkdir(path.join(dir, 'data'), { recursive: true });
@@ -30,7 +32,7 @@ test('OPML failures retain stale persisted configuration; zero eligible feeds ne
     const file = path.join(dir, 'data/_opml_cache.json');
     await writeFile(file, JSON.stringify(cache));
     const stale = await fresh('stale');
-    assert.equal((await stale.getEnabledFeeds()).length, 20);
+    assert.equal((await stale.getEnabledFeeds()).length, 24);
     assert.equal(stale.getFeedConfigurationHealth().source, 'stale-cache');
     const before = requests;
     await stale.getEnabledFeeds();
@@ -43,13 +45,27 @@ test('OPML failures retain stale persisted configuration; zero eligible feeds ne
     assert.equal(JSON.parse(await readFile(file, 'utf8')).cachedAt, 1000);
     response = '<opml><head><title>Empty allowlist</title></head><body><outline title="hacker news" xmlUrl="https://example.com/rss" /></body></opml>';
     const zero = await fresh('zero');
-    assert.equal((await zero.getEnabledFeeds()).length, 20);
+    assert.equal((await zero.getEnabledFeeds()).length, 24);
     assert.match(zero.getFeedConfigurationHealth().error!, /zero eligible/);
     assert.deepEqual(JSON.parse(await readFile(file, 'utf8')), cache);
     response = '<opml><head><title>Valid</title></head><body><outline title="simonwillison.net" xmlUrl="https://example.com/rss" /></body></opml>';
     const valid = await fresh('valid');
     assert.equal((await valid.getEnabledFeeds())[0].id, 'simonwillison-net');
     assert.equal(valid.getFeedConfigurationHealth().degraded, false);
+    response = '<opml><body>' + defaults.slice().reverse().map(f =>
+      `<outline title="${f.name}" xmlUrl="${f.url}" />`).join('') +
+      '<outline title="unlisted" xmlUrl="https://example.com/rss" /></body></opml>';
+    const full = await fresh('full');
+    await writeFile(file, JSON.stringify(cache));
+    const ids = await full.getAllFeedIds();
+    assert.deepEqual(ids, defaults.map(f => f.id));
+    assert.equal(new Set(ids).size, 24);
+    assert.equal(await full.getFeedConfig('unlisted'), undefined);
+    const paths = new Set(deployment.crons.map(c => c.path));
+    for (let batch = 0; batch < Math.ceil(ids.length / FEEDS_PER_BATCH); batch++) {
+      assert.ok(paths.has(`/api/cron?batch=${batch}`));
+      assert.ok(paths.has(`/api/cron?batch=${batch}&work=1`));
+    }
   } finally {
     process.chdir(cwd);
     if (url === undefined) delete process.env.OPML_URL; else process.env.OPML_URL = url;

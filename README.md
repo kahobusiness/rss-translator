@@ -4,7 +4,7 @@ HN Popular Blogs 2025 博客精选 & 翻译。
 
 👉 [访问网站](https://rss.kaho.io) · [订阅全部博客](https://rss.kaho.io/api/feed/all)
 
-* 从 HN Popular Blogs 2025 中精选 20 个博客，涵盖 AI、系统、科技、安全和硬件
+* 从 HN Popular Blogs 2025 中精选 24 个博客，涵盖 AI、系统、科技、安全和硬件
 * 自动抓取文章正文，将标题和全文译成中文，保留排版、链接与代码
 * 每 6 小时检查更新，长文分段翻译，完成后发布到 RSS
 * 支持聚合订阅和单独订阅，可在 Reeder、NetNewsWire 等阅读器中阅读
@@ -18,7 +18,7 @@ Curated blogs from HN Popular Blogs 2025, translated into Chinese.
 
 👉 [Visit the website](https://rss.kaho.io) · [Subscribe to all blogs](https://rss.kaho.io/api/feed/all)
 
-* 20 selected blogs covering AI, systems, technology, security, and hardware
+* 24 selected blogs covering AI, systems, technology, security, and hardware
 * Article titles and full text translated into Chinese, with formatting, links, and code preserved
 * New articles checked every six hours; long translations published once complete
 * Combined and individual RSS feeds for readers such as Reeder and NetNewsWire
