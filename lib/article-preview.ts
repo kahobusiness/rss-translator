@@ -7,6 +7,17 @@ export function publishedTranslations(items: TranslatedItem[]): TranslatedItem[]
     .sort((a, b) => (Date.parse(b.pubDate) || 0) - (Date.parse(a.pubDate) || 0));
 }
 
+export function feedPreview(items: TranslatedItem[]) {
+  const [latest, ...recent] = publishedTranslations(items).slice(0, 4);
+  const summary = ({ guid, translatedTitle, pubDate }: TranslatedItem) => ({ guid, translatedTitle, pubDate });
+  return latest ? {
+    ...summary(latest),
+    timestamp: Date.parse(latest.pubDate) || 0,
+    excerpt: articleExcerpt(latest.translatedContent),
+    recent: recent.map(summary),
+  } : undefined;
+}
+
 export function latestTranslation(items: TranslatedItem[]): TranslatedItem | undefined {
   return publishedTranslations(items)[0];
 }

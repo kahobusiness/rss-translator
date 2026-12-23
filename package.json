@@ -34,7 +34,7 @@
     "@types/react-dom": "19.3.0",
     "@types/xml2js": "^0.4.14",
     "eslint": "^9.39.2",
-    "eslint-config-next": "16.4.2",
+    "eslint-config-next": "16.5.3",
     "typescript": "^5.7.2"
   },
   "engines": {
@@ -44,6 +44,9 @@
   "overrides": {
     "@vercel/cli-config": {
       "zod": "4.6.6"
+    },
+    "linkedom": {
+      "htmlparser2": "$htmlparser2"
     }
   },
   "allowScripts": {
