@@ -119,10 +119,10 @@
     "enabled": true
   },
   {
-    "id": "gwern-net",
-    "name": "gwern.net",
-    "url": "https://gwern.substack.com/feed",
-    "htmlUrl": "https://gwern.net",
+    "id": "minimaxir-com",
+    "name": "minimaxir.com",
+    "url": "https://minimaxir.com/index.xml",
+    "htmlUrl": "https://minimaxir.com",
     "enabled": true
   },
   {

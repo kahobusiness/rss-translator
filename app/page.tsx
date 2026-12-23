@@ -12,7 +12,7 @@ const FEED_CATEGORIES: Record<string, string[]> = {
   'AI 与深度思考': [
     'simonwillison-net',
     'dwarkesh-com',
-    'gwern-net',
+    'minimaxir-com',
     'garymarcus-substack-com',
     'wheresyoured-at',
   ],
