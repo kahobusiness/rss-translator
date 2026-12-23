@@ -17,6 +17,10 @@
       "schedule": "3 */6 * * *"
     },
     {
+      "path": "/api/cron?batch=4",
+      "schedule": "4 */6 * * *"
+    },
+    {
       "path": "/api/cron?batch=0&work=1",
       "schedule": "5,20,35,50 * * * *"
     },
@@ -31,6 +35,10 @@
     {
       "path": "/api/cron?batch=3&work=1",
       "schedule": "8,23,38,53 * * * *"
+    },
+    {
+      "path": "/api/cron?batch=4&work=1",
+      "schedule": "9,24,39,54 * * * *"
     }
   ],
   "installCommand": "env -u npm_config_cache_dir -u NPM_CONFIG_CACHE_DIR npm ci",

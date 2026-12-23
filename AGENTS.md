@@ -21,7 +21,7 @@ Vercel builds run tests and lint before the production build. No external servic
 Next.js 16 App Router / React 19, deployed on Vercel. The default model is `MiniMax-M3.1-Flash-Preview` through an Anthropic-compatible endpoint; environment overrides are supported. Read `lib/model-config.ts` for current model budgets.
 
 ```text
-OPML → curated 20-feed allowlist → RSS discovery → persistent article jobs
+OPML → curated 24-feed allowlist → RSS discovery → persistent article jobs
      → fetch linked article body → translate HTML text in checkpointed chunks
      → publish complete result → per-feed archive + per-batch recent index → RSS
 ```
@@ -29,7 +29,7 @@ OPML → curated 20-feed allowlist → RSS discovery → persistent article jobs
 ### Key modules
 
 - `config/feeds.ts`, `lib/opml-parser.ts` — OPML loading, allowlist and cache fallback. Preserve valid stale caches and `config/default-feeds.json` when upstream fails. Never replace good configuration with empty/invalid results.
-- `config/cron.ts`, `vercel.json` — Batch coverage and schedules. Four discovery batches of five feeds every six hours; four work-only schedules every 15 minutes. Schedules use UTC.
+- `config/cron.ts`, `vercel.json` — Batch coverage and schedules. Five discovery batches of up to five feeds every six hours and five work-only schedules every 15 minutes. Schedules use UTC.
 - `lib/cron-runner.ts` — Discovery, historical backfill, queue recovery, batch lease and workers. A run has a 240-second deadline, up to four workers and eight model calls. Live RSS entries take precedence over historical copies of the same GUID.
 - `lib/rss-parser.ts` — RSS/Atom parsing, encoded content preference, stable GUID/date fallbacks, 20-second request timeout and 10 MB XML limit.
 - `lib/article-fetcher.ts` — Extracts linked article HTML with a 12-second timeout and verified canonical URL fallbacks. Fetch every linked item regardless of RSS length or full-content markers, including link-blog commentary. Without a link, accept only explicitly full RSS content. Fetch failures remain retryable, never publish a snippet as full text.

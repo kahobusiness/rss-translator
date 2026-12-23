@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { latestTranslation, articleExcerpt, readableArticleHtml, articleDate } from '../lib/article-preview.ts';
+import { feedPreview, latestTranslation, articleExcerpt, readableArticleHtml, articleDate } from '../lib/article-preview.ts';
 import type { TranslatedItem } from '../lib/storage.ts';
 
 test('preview picks latest published success from the individual archive', () => {
@@ -39,4 +39,17 @@ test('article navigation sorts by publication date, skips failed or empty transl
   assert.deepEqual(adjacentTranslations(items, 'oldest'), { previous: middle, next: undefined });
   assert.deepEqual(adjacentTranslations(items, 'missing'), { previous: undefined, next: undefined });
   assert.deepEqual(adjacentTranslations([middle], 'middle'), { previous: undefined, next: undefined });
+});
+
+test('preview keeps the newest valid article and up to three earlier titles without bodies', () => {
+  const items = [2, 4, 1, 5, 3, 6].map(day => ({
+    guid: String(day), pubDate: `2026-01-0${day}`, translated: day !== 6,
+    translatedTitle: String(day), translatedContent: '<p>正文</p>',
+  }) as TranslatedItem);
+  const preview = feedPreview(items);
+  assert.equal(preview?.guid, '5');
+  assert.equal(preview?.excerpt, '正文');
+  assert.deepEqual(preview?.recent.map(item => item.guid), ['4', '3', '2']);
+  assert.equal(feedPreview(items.slice(0, 1))?.recent.length, 0);
+  assert.equal(feedPreview([]), undefined);
 });
