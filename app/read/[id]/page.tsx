@@ -30,7 +30,7 @@ export default async function ReadArticle({ params, searchParams }: {
   return (
     <main className={styles.readerLayout} id="reader">
       <ArticleDirectory key={article.guid} current={article.guid} entries={articles.map(item => ({
-        guid: item.guid, title: item.translatedTitle, href: articlePath(item.guid), date: articleDate(item.pubDate),
+        guid: item.guid, title: item.translatedTitle, href: articlePath(item.guid),
       }))} />
       <div className={styles.readingMain}>
         <ReturnToFeeds feedId={id} />
