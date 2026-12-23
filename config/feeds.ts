@@ -8,36 +8,10 @@ export interface FeedConfig {
 export const OPML_URL = process.env.OPML_URL ||
   'https://gist.githubusercontent.com/emschwartz/e6d2bf860ccc367fe37ff953ba6de66b/raw/426957f043dc0054f95aae6c19de1d0b4ecc2bb2/hn-popular-blogs-2025.opml';
 
-// 精选信源白名单（从 92 个中筛选的 20 个高质量信源）
-// 设为 null 则不过滤，使用 OPML 中的全部信源
-const CURATED_FEED_IDS: Set<string> | null = new Set([
-  // AI 与深度思考
-  'simonwillison-net',
-  'dwarkesh-com',
-  'gwern-net',
-  'garymarcus-substack-com',
-  'wheresyoured-at',
-  // 系统与工程实践
-  'antirez-com',
-  'rachelbythebay-com',
-  'lucumr-pocoo-org',
-  'mitchellh-com',
-  // 科技行业与文化
-  'daringfireball-net',
-  'construction-physics-com',
-  'paulgraham-com',
-  'pluralistic-net',
-  'anildash-com',
-  'tedium-co',
-  // 安全
-  'krebsonsecurity-com',
-  'troyhunt-com',
-  'lcamtuf-substack-com',
-  // 硬件与底层
-  'righto-com',
-  'fabiensanglard-net',
-]);
-
+// 快照顺序决定任务所属批次，避免上游 OPML 重排导致已有任务跨批次重复处理。
+const curated = defaults.filter(feed => feed.enabled);
+const curatedIds = new Set(curated.map(feed => feed.id));
+export const isTrackedFeed = (id: string) => curatedIds.has(id);
 
 interface OPMLCache { feeds: FeedConfig[]; cachedAt: number }
 let memory: OPMLCache | null = null;
@@ -50,7 +24,7 @@ export const getFeedConfigurationHealth = () => ({ ...health });
 function usable(feeds: FeedConfig[]): boolean {
   return Array.isArray(feeds) && feeds.length > 0 && feeds.every(f =>
     typeof f.id === 'string' && typeof f.name === 'string' && /^https?:\/\//.test(f.url)) &&
-    feeds.some(f => f.enabled && (!CURATED_FEED_IDS || CURATED_FEED_IDS.has(f.id)));
+    feeds.some(f => f.enabled && isTrackedFeed(f.id));
 }
 
 export async function loadFeedsFromOPML(): Promise<FeedConfig[]> {
@@ -91,9 +65,13 @@ export async function loadFeedsFromOPML(): Promise<FeedConfig[]> {
   }
 }
 export async function getFeedConfig(id: string) {
-  return (await loadFeedsFromOPML()).find(feed => feed.id === id);
+  return (await getEnabledFeeds()).find(feed => feed.id === id);
 }
 export async function getEnabledFeeds() {
-  return (await loadFeedsFromOPML()).filter(feed => feed.enabled && (!CURATED_FEED_IDS || CURATED_FEED_IDS.has(feed.id)));
+  const available = new Map((await loadFeedsFromOPML()).map(feed => [feed.id, feed]));
+  return curated.flatMap(({ id }) => {
+    const feed = available.get(id);
+    return feed?.enabled ? [feed] : [];
+  });
 }
-export async function getAllFeedIds() { return (await loadFeedsFromOPML()).map(feed => feed.id); }
+export async function getAllFeedIds() { return (await getEnabledFeeds()).map(feed => feed.id); }

@@ -1,4 +1,4 @@
-import { getEnabledFeeds, getFeedConfigurationHealth } from '../config/feeds.ts';
+import { getEnabledFeeds, getFeedConfigurationHealth, isTrackedFeed } from '../config/feeds.ts';
 import { FEEDS_PER_BATCH, CRON_BATCHES } from '../config/cron.ts';
 import { parseFeed } from './rss-parser.ts';
 import { recoverQueue } from './queue-recovery.ts';
@@ -69,7 +69,7 @@ export async function runCronBatch(batch: number, workOnly = false) {
     }
     const recovered = await recoverQueue(batch, state);
     state = (await saveBatch(batch, { jobs: recovered, reconciledThrough: new Date(started).toISOString() }))!;
-    const ready = Object.values(state.jobs).filter(j => due(j))
+    const ready = Object.values(state.jobs).filter(j => isTrackedFeed(j.feedId) && due(j))
       .sort((a, b) => Date.parse(a.lastAttemptAt || a.createdAt) - Date.parse(b.lastAttemptAt || b.createdAt));
     const budget = { remaining: 8 };
     let next = 0;

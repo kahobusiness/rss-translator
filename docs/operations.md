@@ -1,12 +1,12 @@
 # 运行与维护
 
-将 20 个精选技术博客翻译成中文，提供聚合与单源 RSS。运行在 Next.js 16 / Node.js 24 / Vercel，继续使用现有 MiniMax Anthropic 兼容 API。
+将 24 个精选技术博客翻译成中文，提供聚合与单源 RSS。运行在 Next.js 16 / Node.js 24 / Vercel，继续使用现有 MiniMax Anthropic 兼容 API。
 
 公开聚合订阅：<https://rss.kaho.io/api/feed/all>
 
 ## 工作方式
 
-1. 每 6 小时发现文章，4 个批次各抓取 5 个源。
+1. 每 6 小时发现文章，5 个批次分别处理 5、5、5、5、4 个源。
 2. 每篇文章先进入持久化任务队列；任务保存原文、当前阶段、分块进度、重试时间、错误和 token 用量。
 3. 每 15 分钟的工作任务处理待完成文章。每批最多 4 篇并行、8 次模型请求，每篇每轮最多翻译 2 个分块。
 4. 模型只处理 HTML 中的文本和图片 alt；标签、链接、代码、pre、script、style、math、svg 等结构由程序保留，不交给模型改写。
@@ -33,7 +33,7 @@ M3.1 Flash 使用 `output_config.effort=low`，每块约 3600 个估算输入 to
 
 ## 信源配置与故障回退
 
-`config/feeds.ts` 的白名单筛选 OPML 中的 20 个源，`config/default-feeds.json` 保存验证过的应急快照。
+`config/feeds.ts` 的白名单筛选 OPML 中的 24 个源，`config/default-feeds.json` 同时定义白名单、批次顺序和应急快照。新增源优先填补空位或追加到末尾，避免已有任务跨批次。
 
 回退顺序为：新鲜内存缓存 → 新鲜持久化缓存 → 获取 OPML → 过期但有效的缓存 → 仓库快照。OPML 为空、没有符合白名单的源或请求失败时，不能覆盖有效缓存。失败后短暂冷却，随后重新尝试；不会把失败时间当成成功刷新时间。
 
