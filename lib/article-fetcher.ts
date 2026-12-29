@@ -48,7 +48,7 @@ export async function fetchArticleContent(url: string, signal?: AbortSignal, sou
     for (const candidate of articleUrls(url, sourceContent)) {
       if (combined.aborted) break;
       try {
-        const article = await extract(candidate, {}, { signal: combined });
+        const article = await extract(candidate, {}, href => fetch(href, { signal: combined }));
         if (article?.content) return { content: article.content, attempted: true, url: candidate };
       } catch (error) { failure = error instanceof Error ? error.message : 'Article extraction failed'; }
     }
