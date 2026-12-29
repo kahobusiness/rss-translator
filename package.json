@@ -13,7 +13,7 @@
   },
   "dependencies": {
     "@anthropic-ai/sdk": "1.25.0",
-    "@extractus/article-extractor": "^8.0.20",
+    "@extractus/article-extractor": "^9.0.1",
     "@vercel/analytics": "2.0.1",
     "@vercel/blob": "3.0.1",
     "@vercel/functions": "4.0.8",
